@@ -1,0 +1,1015 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>KenWorks Missed-Call Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#12284c; --navy-deep:#0a1830; --navy-ink:#071222;
+    --teal:#0fb5ba; --teal-bright:#2fd6db; --teal-dim:#0a7d82;
+    --page:#eef2f7; --page-2:#e2eaf3; --ink:#10233f; --muted:#54687f;
+    --card:#ffffff; --line:#d3deeb;
+    --stage-text:#eaf2fb; --stage-muted:#9db4cc;
+    --amber:#f5b84c; --green:#2fbf71; --red:#f26d6d;
+    --radius:18px;
+    --shadow:0 24px 60px -18px rgba(10,24,48,.45);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --page:#081426; --page-2:#0a1a33; --ink:#eaf2fb; --muted:#9db4cc; --card:#0e2140; --line:#1e3a5f; }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--page); color:var(--ink);
+    font-family:"Manrope",system-ui,sans-serif; line-height:1.55;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3{font-family:"Sora",sans-serif;line-height:1.12;margin:0}
+  button{font-family:inherit;cursor:pointer;min-height:44px}
+  button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+
+  /* ---------- top bar ---------- */
+  .topbar{display:flex;align-items:center;gap:14px;padding:18px 0 6px;flex-wrap:wrap}
+  .wordmark{font-family:"Sora",sans-serif;font-weight:800;font-size:1.15rem;letter-spacing:-.01em}
+  .wordmark span{color:var(--teal-dim)}
+  @media (prefers-color-scheme: dark){.wordmark span{color:var(--teal-bright)}}
+  .wordmark small{display:block;font-family:"Manrope",sans-serif;font-weight:600;font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+  .pill{margin-left:auto;font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--teal-dim);border:1.5px solid var(--teal);border-radius:999px;padding:6px 12px}
+  @media (prefers-color-scheme: dark){.pill{color:var(--teal-bright)}}
+
+  /* ---------- hero ---------- */
+  .hero{padding:26px 0 8px;max-width:760px}
+  .hero h1{font-size:clamp(2rem,5.4vw,3.4rem);font-weight:800;letter-spacing:-.02em}
+  .hero h1 em{font-style:normal;color:var(--teal-dim)}
+  @media (prefers-color-scheme: dark){.hero h1 em{color:var(--teal-bright)}}
+  .hero p{color:var(--muted);font-size:1.06rem;margin:14px 0 0;max-width:62ch}
+  .hero p strong{color:var(--ink)}
+
+  .scenario{margin:24px 0 0}
+  .scenario legend,.scenario .lbl{font-size:.74rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:9px;display:block}
+  .seg{display:flex;gap:8px;flex-wrap:wrap}
+  .seg button{
+    border:1.5px solid var(--line);background:var(--card);color:var(--ink);
+    border-radius:999px;padding:10px 18px;font-weight:700;font-size:.92rem;transition:border-color .15s,background .15s,color .15s}
+  .seg button[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+  .seg button:disabled{opacity:.45;cursor:not-allowed}
+
+  .cta-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:22px 0 6px}
+  .cta{
+    background:linear-gradient(135deg,var(--teal) 0%,var(--teal-dim) 100%);color:#04262a;border:0;
+    font-family:"Sora",sans-serif;font-weight:800;font-size:1.02rem;border-radius:14px;padding:15px 26px;
+    box-shadow:0 14px 30px -10px rgba(15,181,186,.65);display:inline-flex;align-items:center;gap:10px;
+    transition:transform .15s,box-shadow .15s}
+  .cta:hover:not(:disabled){transform:translateY(-1px)}
+  .cta:disabled{opacity:.55;cursor:wait;box-shadow:none}
+  .cta svg{flex:none}
+  .reset-btn{background:transparent;border:1.5px solid var(--line);color:var(--muted);border-radius:14px;padding:13px 18px;font-weight:700}
+  .sound-btn{background:var(--card);border:1.5px solid var(--teal);color:var(--ink);border-radius:14px;padding:13px 18px;font-weight:800;display:inline-flex;align-items:center;gap:9px}
+  .sound-btn svg{flex:none;color:var(--teal-dim)}
+  @media (prefers-color-scheme: dark){.sound-btn svg{color:var(--teal-bright)}}
+  .sound-btn[aria-pressed="true"]{border-color:var(--line);color:var(--muted)}
+  .sound-btn[aria-pressed="true"] svg{color:var(--muted)}
+  .sound-btn .waves{transition:opacity .15s}
+  .sound-btn[aria-pressed="true"] .waves{opacity:0}
+  .cta-hint{color:var(--muted);font-size:.88rem;margin:4px 0 0}
+
+  /* step tracker */
+  .steps{display:flex;gap:0;margin:26px 0 4px;padding:0;list-style:none;flex-wrap:wrap}
+  .steps li{display:flex;align-items:center;gap:8px;font-size:.82rem;font-weight:700;color:var(--muted);padding:6px 0}
+  .steps li+li::before{content:"";width:26px;height:2px;background:var(--line);margin:0 10px;border-radius:2px}
+  .steps .dot{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;
+    font-size:.7rem;font-family:"IBM Plex Mono",monospace;background:var(--card);flex:none;transition:all .25s}
+  .steps li.active{color:var(--ink)}
+  .steps li.active .dot{border-color:var(--teal);background:var(--teal);color:#04262a}
+  .steps li.done{color:var(--muted)}
+  .steps li.done .dot{border-color:var(--teal-dim);background:var(--teal-dim);color:#fff}
+
+  /* ---------- stage ---------- */
+  .stage{
+    margin:26px 0 0;border-radius:26px;color:var(--stage-text);box-shadow:var(--shadow);
+    background:
+      radial-gradient(900px 480px at 85% -10%,rgba(15,181,186,.20),transparent 60%),
+      radial-gradient(700px 500px at -10% 110%,rgba(18,60,110,.55),transparent 60%),
+      linear-gradient(160deg,#132c52 0%,var(--navy-deep) 55%,var(--navy-ink) 100%);
+    padding:clamp(20px,3.5vw,40px);
+    display:grid;grid-template-columns:340px 1fr;gap:clamp(22px,4vw,48px);align-items:start;
+  }
+  .stage-label{font-size:.7rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--stage-muted);margin:0 0 14px;display:flex;align-items:center;gap:8px}
+  .stage-label::after{content:"";flex:1;height:1px;background:rgba(157,180,204,.25)}
+
+  /* phone */
+  .phone-col{display:flex;flex-direction:column;align-items:center}
+  .phone{
+    width:min(320px,86vw);aspect-ratio:320/640;background:#0b1526;border-radius:44px;padding:11px;
+    box-shadow:0 30px 60px -18px rgba(0,0,0,.65),inset 0 0 0 2px rgba(255,255,255,.08);position:relative}
+  .phone::before{content:"";position:absolute;right:-3px;top:120px;width:3px;height:64px;border-radius:2px;background:#233a5c}
+  .phone::after{content:"";position:absolute;left:-3px;top:104px;width:3px;height:96px;border-radius:2px;background:#233a5c}
+  .screen{background:linear-gradient(180deg,#f4f7fb,#e8eef6);border-radius:34px;height:100%;overflow:hidden;position:relative;color:#10233f;display:flex;flex-direction:column}
+  .notch{position:absolute;top:9px;left:50%;transform:translateX(-50%);width:96px;height:24px;background:#0b1526;border-radius:999px;z-index:5}
+  .statusbar{display:flex;justify-content:space-between;align-items:center;padding:12px 22px 4px;font-size:.72rem;font-weight:700;color:#40536c;position:relative;z-index:4}
+  .statusbar .icons{display:flex;gap:5px;align-items:center}
+  .screen-body{flex:1;position:relative;overflow:hidden}
+  .pane{position:absolute;inset:0;padding:14px 16px 18px;display:none;flex-direction:column;overflow-y:auto;scrollbar-width:none}
+  .pane::-webkit-scrollbar{display:none}
+  .pane.on{display:flex;animation:panein .35s ease}
+  @keyframes panein{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+  /* call pane */
+  .call-pane{align-items:center;text-align:center;padding-top:44px;
+    background:radial-gradient(300px 300px at 50% 18%,rgba(15,181,186,.18),transparent 65%)}
+  .avatar{width:88px;height:88px;border-radius:50%;background:linear-gradient(140deg,var(--navy),var(--teal-dim));
+    display:grid;place-items:center;color:#fff;font-family:"Sora",sans-serif;font-weight:800;font-size:1.7rem;position:relative}
+  .avatar.ringing::before,.avatar.ringing::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--teal);animation:ring 1.5s ease-out infinite}
+  .avatar.ringing::after{animation-delay:.75s}
+  @keyframes ring{0%{transform:scale(1);opacity:.8}100%{transform:scale(1.75);opacity:0}}
+  .call-name{font-family:"Sora",sans-serif;font-weight:700;font-size:1.28rem;margin:18px 0 2px}
+  .call-sub{color:#5a6f88;font-size:.88rem;margin:0}
+  .call-state{margin-top:14px;font-family:"IBM Plex Mono",monospace;font-size:.78rem;color:var(--teal-dim);font-weight:600;min-height:1.2em}
+  .call-note{margin-top:auto;background:#fff;border:1px solid #dde6f1;border-radius:14px;padding:12px 14px;font-size:.82rem;color:#40536c;text-align:left;width:100%}
+  .call-note strong{color:#10233f}
+  .call-actions{display:flex;gap:44px;margin-top:22px}
+  .call-btn{width:60px;height:60px;border-radius:50%;border:0;display:grid;place-items:center;color:#fff}
+  .call-btn.decline{background:var(--red);transform:rotate(135deg)}
+  .call-btn.accept{background:var(--green)}
+  .call-btn:disabled{opacity:.85;cursor:default}
+  .shake{animation:shake .5s ease-in-out infinite}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-1.5px) rotate(-.4deg)}75%{transform:translateX(1.5px) rotate(.4deg)}}
+
+  /* sms pane */
+  .sms-head{display:flex;align-items:center;gap:10px;padding:4px 2px 12px;border-bottom:1px solid #dde6f1}
+  .sms-head .mini{width:36px;height:36px;border-radius:50%;background:linear-gradient(140deg,var(--navy),var(--teal-dim));color:#fff;display:grid;place-items:center;font-weight:800;font-size:.8rem;flex:none}
+  .sms-head b{font-size:.92rem;display:block;line-height:1.2}
+  .sms-head span{font-size:.72rem;color:#5a6f88}
+  .thread{flex:1;display:flex;flex-direction:column;gap:9px;padding:14px 2px 6px}
+  .sys-note{align-self:center;background:#e2eaf3;color:#54687f;font-size:.7rem;font-weight:700;border-radius:999px;padding:4px 11px;text-align:center}
+  .bubble{max-width:86%;padding:10px 13px;border-radius:18px;font-size:.86rem;line-height:1.45;animation:pop .35s cubic-bezier(.2,1.4,.4,1)}
+  .bubble.in{align-self:flex-start;background:#fff;border:1px solid #e3ebf4;border-bottom-left-radius:6px;box-shadow:0 2px 8px rgba(16,35,63,.06)}
+  .bubble.out{align-self:flex-end;background:var(--teal);color:#04262a;font-weight:600;border-bottom-right-radius:6px}
+  @keyframes pop{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
+  .bubble .stamp{display:block;font-size:.64rem;opacity:.65;margin-top:5px;font-family:"IBM Plex Mono",monospace}
+  .link-card{display:block;width:100%;text-align:left;margin-top:9px;background:var(--navy);color:#fff;border:0;border-radius:13px;padding:11px 13px;font-size:.84rem;font-weight:700;min-height:48px}
+  .link-card small{display:block;font-weight:600;color:#9fdfe2;font-size:.72rem;margin-top:1px}
+  .link-card.pulse{animation:pulse 1.6s ease-in-out infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(15,181,186,.55)}50%{box-shadow:0 0 0 8px rgba(15,181,186,0)}}
+  .typing{align-self:flex-start;background:#fff;border:1px solid #e3ebf4;border-radius:18px;border-bottom-left-radius:6px;padding:12px 15px;display:flex;gap:5px}
+  .typing i{width:7px;height:7px;border-radius:50%;background:#9db4cc;animation:blink 1s infinite}
+  .typing i:nth-child(2){animation-delay:.18s}.typing i:nth-child(3){animation-delay:.36s}
+  @keyframes blink{0%,100%{opacity:.3;transform:translateY(0)}50%{opacity:1;transform:translateY(-2px)}}
+  .sms-input{margin-top:8px;background:#fff;border:1px solid #dde6f1;border-radius:999px;padding:11px 16px;color:#8ba0b8;font-size:.82rem;display:flex;justify-content:space-between;align-items:center}
+  .sms-input b{color:var(--teal-dim)}
+
+  /* booking pane */
+  .book-head{padding:6px 2px 0}
+  .book-head .biz{font-size:.72rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--teal-dim)}
+  .book-head h3{font-size:1.22rem;margin:4px 0 2px}
+  .book-head p{margin:0;color:#5a6f88;font-size:.84rem}
+  .book-sec{margin-top:18px}
+  .book-sec .lbl{font-size:.7rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#5a6f88;display:block;margin-bottom:8px}
+  .service-row{background:#fff;border:1.5px solid var(--teal);border-radius:14px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .service-row b{font-size:.92rem;display:block}
+  .service-row span{font-size:.76rem;color:#5a6f88}
+  .service-row .tick{width:24px;height:24px;border-radius:50%;background:var(--teal);color:#04262a;display:grid;place-items:center;flex:none}
+  .days{display:flex;gap:8px}
+  .days button{flex:1;background:#fff;border:1.5px solid #dde6f1;border-radius:13px;padding:9px 4px;font-weight:700;font-size:.8rem;color:#40536c;line-height:1.25}
+  .days button small{display:block;font-size:.68rem;color:#8ba0b8;font-weight:600}
+  .days button[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+  .days button[aria-pressed="true"] small{color:#9fdfe2}
+  .slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .slots button{background:#fff;border:1.5px solid #dde6f1;border-radius:12px;padding:11px 2px;font-weight:700;font-size:.86rem;color:#10233f;font-family:"IBM Plex Mono",monospace}
+  .slots button[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#04262a}
+  .slots button:disabled{opacity:.38;text-decoration:line-through;cursor:not-allowed}
+  .name-input{width:100%;border:1.5px solid #dde6f1;border-radius:13px;padding:13px 14px;font:inherit;font-size:.94rem;background:#fff;color:#10233f;min-height:48px}
+  .confirm-btn{margin-top:20px;width:100%;background:linear-gradient(135deg,var(--teal),var(--teal-dim));border:0;color:#04262a;
+    font-family:"Sora",sans-serif;font-weight:800;font-size:.98rem;border-radius:14px;padding:15px}
+  .confirm-btn:disabled{opacity:.45;cursor:not-allowed}
+  .book-foot{font-size:.72rem;color:#8ba0b8;text-align:center;margin:10px 0 0}
+
+  /* done pane */
+  .done-pane{align-items:center;text-align:center;padding-top:52px}
+  .done-ring{width:86px;height:86px;border-radius:50%;background:rgba(47,191,113,.14);border:2px solid var(--green);display:grid;place-items:center;color:#1d9d5c;animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
+  .done-pane h3{font-size:1.3rem;margin:18px 0 4px}
+  .done-pane p{color:#5a6f88;font-size:.9rem;margin:0;max-width:30ch}
+  .done-card{margin-top:22px;width:100%;background:#fff;border:1px solid #dde6f1;border-radius:16px;padding:16px;text-align:left}
+  .done-card dl{margin:0;display:grid;gap:9px}
+  .done-card .row{display:flex;justify-content:space-between;gap:14px;font-size:.86rem}
+  .done-card dt{color:#5a6f88;font-weight:600}
+  .done-card dd{margin:0;font-weight:800;text-align:right}
+  .done-note{margin-top:14px;font-size:.78rem;color:#5a6f88}
+
+  /* dashboard */
+  .dash{display:flex;flex-direction:column;gap:22px;min-width:0}
+  .notif-stack{display:flex;flex-direction:column;gap:10px;min-height:64px}
+  .notif{
+    display:flex;gap:12px;align-items:flex-start;background:rgba(255,255,255,.06);
+    border:1px solid rgba(157,180,204,.28);border-radius:16px;padding:13px 15px;animation:slidein .4s cubic-bezier(.2,1.2,.4,1)}
+  .notif .ic{width:38px;height:38px;border-radius:11px;flex:none;display:grid;place-items:center;background:rgba(15,181,186,.18);color:var(--teal-bright)}
+  .notif.amber .ic{background:rgba(245,184,76,.16);color:var(--amber)}
+  .notif.green .ic{background:rgba(47,191,113,.16);color:#5fd598}
+  .notif b{font-size:.92rem;display:block;line-height:1.3}
+  .notif p{margin:2px 0 0;font-size:.83rem;color:var(--stage-muted)}
+  .notif time{margin-left:auto;font-family:"IBM Plex Mono",monospace;font-size:.7rem;color:var(--stage-muted);flex:none;padding-top:2px}
+  @keyframes slidein{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+  .notif-empty{border:1.5px dashed rgba(157,180,204,.35);border-radius:16px;padding:16px;color:var(--stage-muted);font-size:.88rem;text-align:center}
+
+  .pipeline{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+  .col{background:rgba(255,255,255,.04);border:1px solid rgba(157,180,204,.18);border-radius:16px;padding:11px;min-height:172px}
+  .col h4{margin:0 0 10px;font-size:.68rem;font-weight:800;letter-spacing:.11em;text-transform:uppercase;color:var(--stage-muted);display:flex;justify-content:space-between;align-items:center;gap:6px}
+  .col h4 .count{background:rgba(157,180,204,.2);border-radius:999px;padding:1px 8px;font-family:"IBM Plex Mono",monospace;letter-spacing:0}
+  .col.hot{border-color:rgba(15,181,186,.55);background:rgba(15,181,186,.07)}
+  .lead{background:#f7fafd;color:#10233f;border-radius:12px;padding:11px 12px;box-shadow:0 8px 18px -8px rgba(0,0,0,.5);animation:drop .45s cubic-bezier(.2,1.3,.4,1)}
+  .lead + .lead{margin-top:9px}
+  @keyframes drop{from{opacity:0;transform:translateY(-12px) scale(.97)}to{opacity:1;transform:none}}
+  .lead b{font-size:.86rem;display:block;line-height:1.25}
+  .lead .svc{font-size:.76rem;color:#54687f;display:block;margin-top:1px}
+  .lead .meta{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+  .tag{font-size:.64rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;border-radius:999px;padding:3px 8px;background:#e2eaf3;color:#40536c}
+  .tag.teal{background:rgba(15,181,186,.18);color:#0a6b70}
+  .tag.green{background:rgba(47,191,113,.18);color:#157347}
+  .tag.amber{background:rgba(245,184,76,.22);color:#8a5c07}
+  .lead.ghost{opacity:.55;box-shadow:none}
+  .col .empty{font-size:.74rem;color:rgba(157,180,204,.65);text-align:center;padding:14px 4px;border:1.5px dashed rgba(157,180,204,.25);border-radius:12px}
+
+  .log{background:rgba(4,12,24,.55);border:1px solid rgba(157,180,204,.2);border-radius:16px;padding:15px 17px}
+  .log h4{margin:0 0 10px;font-size:.68rem;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:var(--stage-muted)}
+  .log ol{margin:0;padding:0;list-style:none;display:grid;gap:7px;font-family:"IBM Plex Mono",monospace;font-size:.78rem}
+  .log li{display:flex;gap:12px;color:#c6d6e8;animation:slidein .35s ease}
+  .log li time{color:var(--teal-bright);flex:none}
+  .log li.idle{color:rgba(157,180,204,.7)}
+
+  .summary{display:none;background:rgba(47,191,113,.1);border:1px solid rgba(47,191,113,.45);border-radius:16px;padding:16px 18px}
+  .summary.on{display:block;animation:pop .4s ease}
+  .summary h4{margin:0 0 6px;font-family:"Sora",sans-serif;font-size:1rem;color:#7fe3ae}
+  .summary p{margin:0;font-size:.9rem;color:#d9f2e3}
+
+  /* ---------- below stage ---------- */
+  .how{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:34px 0 0}
+  .how article{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+  .how .n{font-family:"IBM Plex Mono",monospace;font-size:.74rem;font-weight:600;color:var(--teal-dim);letter-spacing:.1em}
+  @media (prefers-color-scheme: dark){.how .n{color:var(--teal-bright)}}
+  .how h3{font-size:1.05rem;margin:8px 0 6px}
+  .how p{margin:0;color:var(--muted);font-size:.92rem}
+
+  .guard{margin:16px 0 0;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;display:flex;gap:16px;align-items:flex-start}
+  .guard .ic{width:42px;height:42px;border-radius:12px;background:rgba(15,181,186,.14);color:var(--teal-dim);display:grid;place-items:center;flex:none}
+  @media (prefers-color-scheme: dark){.guard .ic{color:var(--teal-bright)}}
+  .guard h3{font-size:1.02rem;margin:0 0 4px}
+  .guard p{margin:0;color:var(--muted);font-size:.92rem;max-width:78ch}
+
+  footer{margin:38px 0 0;padding:26px 0 34px;border-top:1px solid var(--line);display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+  footer .who{font-size:.92rem;color:var(--muted);max-width:52ch}
+  footer .who strong{color:var(--ink)}
+  .links{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap}
+  .links a{
+    display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:12px;
+    border:1.5px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;font-weight:800;font-size:.9rem;transition:border-color .15s}
+  .links a:hover{border-color:var(--teal)}
+  .fineprint{width:100%;font-size:.78rem;color:var(--muted);margin:4px 0 0}
+
+  @media (max-width:900px){
+    .stage{grid-template-columns:1fr}
+    .phone-col{order:-1}
+    .how{grid-template-columns:1fr}
+    .links{margin-left:0}
+  }
+  @media (max-width:560px){
+    .pipeline{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .col{min-height:132px}
+    .steps li+li::before{width:14px;margin:0 6px}
+    .steps li{font-size:.76rem}
+    .cta{width:100%;justify-content:center}
+    .sound-btn{flex:1;justify-content:center}
+    .reset-btn{flex:1}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+    html{scroll-behavior:auto}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="topbar">
+    <div class="wordmark">KenWorks <span>Studio</span><small>Automation for service businesses</small></div>
+    <span class="pill">Concept demo · fictional data</span>
+  </header>
+
+  <section class="hero">
+    <h1>The call you missed <em>just booked itself.</em></h1>
+    <p>It's 7:42pm and the owner is mid-job. A customer calls, nobody can pick up — and instead of ringing the next business on the list, they get a text within seconds, a booking link, and a confirmed slot. <strong>Try it:</strong> you're the customer on the phone, and the dashboard shows what the owner sees.</p>
+
+    <div class="scenario">
+      <span class="lbl" id="scenario-lbl">Pick a sample business</span>
+      <div class="seg" role="group" aria-labelledby="scenario-lbl" id="scenario-seg">
+        <button type="button" data-biz="cleaning" aria-pressed="true">Cleaning</button>
+        <button type="button" data-biz="plumbing" aria-pressed="false">Plumbing</button>
+        <button type="button" data-biz="salon" aria-pressed="false">Hair studio</button>
+      </div>
+    </div>
+
+    <div class="cta-row">
+      <button class="cta" id="main-cta" type="button">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        <span id="cta-label">Simulate a missed call</span>
+      </button>
+      <button class="sound-btn" id="sound-btn" type="button" aria-pressed="false" aria-label="Sound on. Tap to mute demo sounds">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z" fill="currentColor" stroke="none"/><g class="waves"><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.6 5.4a9 9 0 0 1 0 13.2"/></g></svg>
+        <span id="sound-label">Sound on</span>
+      </button>
+      <button class="reset-btn" id="reset-btn" type="button" hidden>Reset demo</button>
+    </div>
+    <p class="cta-hint" id="cta-hint">One click runs the whole flow — call, text-back, CRM, owner alert, booking. Sound on: turn your volume up and silent switch off to hear the ring, text ding and booking chime.</p>
+
+    <ol class="steps" id="steps" aria-label="Demo progress">
+      <li data-step="call"><span class="dot">1</span>Missed call</li>
+      <li data-step="text"><span class="dot">2</span>Instant text-back</li>
+      <li data-step="crm"><span class="dot">3</span>Enquiry captured</li>
+      <li data-step="book"><span class="dot">4</span>Booking</li>
+      <li data-step="done"><span class="dot">5</span>Confirmed</li>
+    </ol>
+  </section>
+
+  <section class="stage" aria-label="Interactive simulation">
+    <div class="phone-col">
+      <p class="stage-label" style="align-self:stretch">Customer's phone</p>
+      <div class="phone" id="phone">
+        <div class="screen">
+          <div class="notch" aria-hidden="true"></div>
+          <div class="statusbar">
+            <span id="clock">19:42</span>
+            <span class="icons" aria-hidden="true">
+              <svg width="15" height="11" viewBox="0 0 16 12" fill="currentColor"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="4.5" y="5" width="3" height="7" rx="1"/><rect x="9" y="2.5" width="3" height="9.5" rx="1"/><rect x="13" y="0" width="3" height="12" rx="1" opacity=".35"/></svg>
+              <svg width="22" height="11" viewBox="0 0 25 12" fill="none" stroke="currentColor"><rect x=".5" y=".5" width="20" height="11" rx="3"/><rect x="2" y="2" width="14" height="8" rx="1.6" fill="currentColor" stroke="none"/><path d="M23 4v4" stroke-linecap="round"/></svg>
+            </span>
+          </div>
+          <div class="screen-body">
+
+            <!-- CALL -->
+            <div class="pane call-pane on" id="pane-call">
+              <div class="avatar" id="call-avatar">HP</div>
+              <p class="call-name" id="call-name">Harbour &amp; Pine Cleaning</p>
+              <p class="call-sub" id="call-sub">Mobile · 07700 900 123</p>
+              <p class="call-state" id="call-state">Ready when you are</p>
+              <div class="call-actions" aria-hidden="true">
+                <span class="call-btn decline"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span>
+                <span class="call-btn accept"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span>
+              </div>
+              <div class="call-note" id="call-note"><strong>The scene:</strong> <span id="scene-text">the owner is finishing a deep clean across town, gloves on, phone in the van.</span></div>
+            </div>
+
+            <!-- SMS -->
+            <div class="pane" id="pane-sms">
+              <div class="sms-head">
+                <span class="mini" id="sms-avatar">HP</span>
+                <div><b id="sms-name">Harbour &amp; Pine Cleaning</b><span>Text message · sample number</span></div>
+              </div>
+              <div class="thread" id="thread" aria-live="polite"></div>
+              <div class="sms-input"><span>Text message</span><b>Send</b></div>
+            </div>
+
+            <!-- BOOKING -->
+            <div class="pane" id="pane-book">
+              <div class="book-head">
+                <span class="biz" id="book-biz">Harbour &amp; Pine Cleaning</span>
+                <h3>Book your slot</h3>
+                <p>Real availability, no phone tag. Pick a day and time.</p>
+              </div>
+              <div class="book-sec">
+                <span class="lbl">Service</span>
+                <div class="service-row">
+                  <div><b id="book-service">Deep clean</b><span id="book-service-sub">Full property · approx. 3 hours</span></div>
+                  <span class="tick"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+                </div>
+              </div>
+              <div class="book-sec">
+                <span class="lbl" id="days-lbl">Day</span>
+                <div class="days" id="days" role="group" aria-labelledby="days-lbl"></div>
+              </div>
+              <div class="book-sec">
+                <span class="lbl" id="slots-lbl">Available times</span>
+                <div class="slots" id="slots" role="group" aria-labelledby="slots-lbl"></div>
+              </div>
+              <div class="book-sec">
+                <label class="lbl" for="cust-name">Your name</label>
+                <input class="name-input" id="cust-name" type="text" value="Alex Morgan" autocomplete="off" maxlength="40">
+              </div>
+              <button class="confirm-btn" id="confirm-btn" type="button" disabled>Pick a time to continue</button>
+              <p class="book-foot">Free cancellation up to 24h before · Sample booking page</p>
+            </div>
+
+            <!-- DONE -->
+            <div class="pane done-pane" id="pane-done">
+              <div class="done-ring"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
+              <h3>You're booked in</h3>
+              <p id="done-sub">A confirmation text is on its way, with a reminder before your slot.</p>
+              <div class="done-card">
+                <dl>
+                  <div class="row"><dt>Business</dt><dd id="done-biz">—</dd></div>
+                  <div class="row"><dt>Service</dt><dd id="done-service">—</dd></div>
+                  <div class="row"><dt>When</dt><dd id="done-when">—</dd></div>
+                  <div class="row"><dt>Name</dt><dd id="done-name">—</dd></div>
+                  <div class="row"><dt>Reference</dt><dd id="done-ref">—</dd></div>
+                </dl>
+              </div>
+              <p class="done-note">Need to move it? Reply to the confirmation text — a human picks it up.</p>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="dash">
+      <div>
+        <p class="stage-label">Owner's phone · notifications</p>
+        <div class="notif-stack" id="notifs" aria-live="polite">
+          <div class="notif-empty" id="notif-empty">Nothing yet — the owner is on a job, phone in pocket. Run the demo and watch this fill itself.</div>
+        </div>
+      </div>
+
+      <div>
+        <p class="stage-label">CRM pipeline · every enquiry, tracked</p>
+        <div class="pipeline" id="pipeline">
+          <div class="col" data-col="new"><h4>New enquiry <span class="count" data-count>0</span></h4><div class="cards"><div class="empty">Waiting…</div></div></div>
+          <div class="col" data-col="texted"><h4>Texted back <span class="count" data-count>0</span></h4><div class="cards"><div class="empty">—</div></div></div>
+          <div class="col" data-col="booking"><h4>Booking <span class="count" data-count>0</span></h4><div class="cards"><div class="empty">—</div></div></div>
+          <div class="col" data-col="confirmed"><h4>Confirmed <span class="count" data-count>0</span></h4><div class="cards"></div></div>
+        </div>
+      </div>
+
+      <div class="summary" id="summary" role="status">
+        <h4>Missed call → confirmed booking</h4>
+        <p id="summary-text"></p>
+      </div>
+
+      <div class="log">
+        <h4>Automation log</h4>
+        <ol id="log" aria-live="polite">
+          <li class="idle"><time>19:42</time><span>System armed — missed-call text-back is on.</span></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="how" aria-label="How it works">
+    <article>
+      <span class="n">01 · THE TRIGGER</span>
+      <h3>A missed call fires the flow</h3>
+      <p>When a call goes unanswered — busy, out of hours, hands full — the system spots it instantly. No app for the customer to install, nothing for the owner to remember.</p>
+    </article>
+    <article>
+      <span class="n">02 · THE REPLY</span>
+      <h3>A text lands in seconds</h3>
+      <p>A friendly, on-brand message apologises for the missed call and offers a live booking link. The customer replies or books while your business is still the one they were trying to reach.</p>
+    </article>
+    <article>
+      <span class="n">03 · THE RECORD</span>
+      <h3>Everything lands in the CRM</h3>
+      <p>The enquiry, the conversation and the booking are logged automatically, and the owner gets one clear notification — so follow-up happens from a list, not from memory.</p>
+    </article>
+  </section>
+
+  <section class="guard">
+    <span class="ic"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span>
+    <div>
+      <h3>Built with safeguards, not spam</h3>
+      <p>One helpful text per missed call — never a blast. Repeat callers aren't messaged again and again, anyone can reply STOP to opt out, and the moment a customer writes back with a real question, a human takes over. This page is a concept simulation with fictional businesses and sample data; a live build connects to your real phone number, calendar and CRM (GoHighLevel, n8n, Make, Twilio and similar tools).</p>
+    </div>
+  </section>
+
+  <footer>
+    <p class="who"><strong>KenWorks Studio</strong> builds AI receptionists, booking systems and CRM automation for service businesses. Want this flow on your number?</p>
+    <nav class="links" aria-label="KenWorks Studio profiles">
+      <a href="https://www.fiverr.com/kenworksstudio" target="_blank" rel="noopener">Fiverr
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+      <a href="https://www.upwork.com/freelancers/~0187adeb7225204b70" target="_blank" rel="noopener">Upwork
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+      <a href="https://github.com/kenworksstudio" target="_blank" rel="noopener">GitHub
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+    </nav>
+    <p class="fineprint">Concept demo by KenWorks Studio. All businesses, people, numbers and bookings shown are fictional sample data — no real client results are claimed. Demo code: <a href="https://github.com/kenworksstudio/missed-call-textback-demo" target="_blank" rel="noopener" style="color:inherit">github.com/kenworksstudio/missed-call-textback-demo</a></p>
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function wait(ms){ return new Promise(function(r){ setTimeout(r, reduced ? Math.min(ms,60) : ms); }); }
+  function $(id){ return document.getElementById(id); }
+
+  var BIZ = {
+    cleaning: {
+      name:"Harbour & Pine Cleaning", initials:"HP",
+      scene:"the owner is finishing a deep clean across town, gloves on, phone in the van.",
+      service:"Deep clean", serviceSub:"Full property · approx. 3 hours",
+      text:"Hi, this is Harbour & Pine Cleaning — sorry we missed your call, we're out on a job. You can book a clean in under a minute here, or just reply to this text and we'll sort it with you.",
+      slots:["08:00","09:30","11:00","13:00","14:30","16:00"], taken:[1,4],
+      existing:{name:"Priya Shah", svc:"Regular clean · Fri 09:00"}
+    },
+    plumbing: {
+      name:"Northgate Plumbing Co.", initials:"NP",
+      scene:"the engineer is under a floor tracing a leak, phone on silent in the toolbox.",
+      service:"Boiler service visit", serviceSub:"Annual service · approx. 1 hour",
+      text:"Hi, this is Northgate Plumbing — sorry we missed your call, our engineer is on a job. Book a visit in under a minute here, or reply to this text with what you need and we'll come back to you.",
+      slots:["08:30","10:00","11:30","13:30","15:00","16:30"], taken:[0,3],
+      existing:{name:"Tom Ellery", svc:"Leak repair · Fri 13:30"}
+    },
+    salon: {
+      name:"Lumière Hair Studio", initials:"LH",
+      scene:"both stylists are mid-appointment and the front desk is with a client.",
+      service:"Cut & finish", serviceSub:"Wash, cut and blow-dry · approx. 1 hour",
+      text:"Hi, this is Lumière Hair Studio — sorry we missed your call, we're with clients. You can book your appointment in under a minute here, or reply to this text and we'll help you find a time.",
+      slots:["09:00","10:15","11:30","13:00","14:15","15:30"], taken:[2,5],
+      existing:{name:"Grace Adeyemi", svc:"Colour & cut · Sat 10:15"}
+    }
+  };
+
+  var state = { biz:"cleaning", phase:"idle", dayIdx:0, slot:null, days:[], runId:0 };
+
+  var cta=$("main-cta"), ctaLabel=$("cta-label"), ctaHint=$("cta-hint"), resetBtn=$("reset-btn");
+  var segBtns=[].slice.call(document.querySelectorAll("#scenario-seg button"));
+  var stepEls={};
+  [].forEach.call(document.querySelectorAll("#steps li"),function(li){ stepEls[li.getAttribute("data-step")]=li; });
+  var STEP_ORDER=["call","text","crm","book","done"];
+
+  function setStep(active){
+    var ai=STEP_ORDER.indexOf(active);
+    STEP_ORDER.forEach(function(s,i){
+      stepEls[s].classList.toggle("active", i===ai);
+      stepEls[s].classList.toggle("done", i<ai);
+      stepEls[s].querySelector(".dot").textContent = i<ai ? "✓" : String(i+1);
+    });
+  }
+  function showPane(id){
+    ["pane-call","pane-sms","pane-book","pane-done"].forEach(function(p){
+      $(p).classList.toggle("on", p===id);
+    });
+  }
+  function biz(){ return BIZ[state.biz]; }
+
+  /* ---------- sound (WebAudio, created on first tap) ---------- */
+  var soundBtn=$("sound-btn"), soundLabel=$("sound-label");
+  var audioCtx=null, masterGain=null, soundMuted=false, ringNodes=[];
+  function ensureAudio(){
+    var AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC) return null;
+    if(!audioCtx){
+      audioCtx=new AC();
+      masterGain=audioCtx.createGain();
+      masterGain.gain.value=soundMuted?0:0.9;
+      masterGain.connect(audioCtx.destination);
+    }
+    if(audioCtx.state==="suspended") audioCtx.resume();
+    return audioCtx;
+  }
+  function tone(freq,delay,dur,peak,type,freqEnd){
+    if(soundMuted||!ensureAudio()) return;
+    var t0=audioCtx.currentTime+delay;
+    var osc=audioCtx.createOscillator(), g=audioCtx.createGain();
+    osc.type=type||"sine";
+    osc.frequency.setValueAtTime(freq,t0);
+    if(freqEnd) osc.frequency.exponentialRampToValueAtTime(freqEnd,t0+dur);
+    g.gain.setValueAtTime(0.0001,t0);
+    g.gain.exponentialRampToValueAtTime(peak,t0+0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+    osc.connect(g); g.connect(masterGain);
+    osc.start(t0); osc.stop(t0+dur+0.05);
+  }
+  function stopRing(){
+    ringNodes.forEach(function(n){ try{n.stop();}catch(e){} });
+    ringNodes=[];
+  }
+  function playRinging(){
+    if(soundMuted||!ensureAudio()) return;
+    stopRing();
+    /* UK double-ring: two bursts of 400+450Hz ringback */
+    var bursts=[[0,0.38],[0.55,0.38],[1.25,0.38],[1.8,0.38]];
+    bursts.forEach(function(b){
+      [400,450].forEach(function(freq){
+        var t0=audioCtx.currentTime+b[0];
+        var osc=audioCtx.createOscillator(), g=audioCtx.createGain();
+        osc.type="sine"; osc.frequency.value=freq;
+        g.gain.setValueAtTime(0.0001,t0);
+        g.gain.exponentialRampToValueAtTime(0.11,t0+0.02);
+        g.gain.setValueAtTime(0.11,t0+b[1]-0.03);
+        g.gain.exponentialRampToValueAtTime(0.0001,t0+b[1]);
+        osc.connect(g); g.connect(masterGain);
+        osc.start(t0); osc.stop(t0+b[1]+0.05);
+        ringNodes.push(osc);
+      });
+    });
+  }
+  function playDing(){ /* text message */
+    tone(1318.5,0,0.35,0.22);
+    tone(1760,0.09,0.5,0.2);
+  }
+  function playPop(){ /* owner notification */
+    tone(620,0,0.16,0.24,"sine",980);
+    tone(1240,0.05,0.14,0.1);
+  }
+  function playChime(){ /* booking confirmed */
+    [523.25,659.25,783.99,1046.5].forEach(function(f,i){
+      tone(f,i*0.1,0.55,0.2);
+    });
+  }
+  soundBtn.addEventListener("click",function(){
+    soundMuted=!soundMuted;
+    soundBtn.setAttribute("aria-pressed",soundMuted?"true":"false");
+    soundBtn.setAttribute("aria-label",soundMuted?"Sound muted. Tap to unmute demo sounds":"Sound on. Tap to mute demo sounds");
+    soundLabel.textContent=soundMuted?"Sound off":"Sound on";
+    if(soundMuted){
+      stopRing();
+      if(masterGain) masterGain.gain.value=0;
+    }else{
+      ensureAudio();
+      if(masterGain) masterGain.gain.value=0.9;
+      playPop(); /* audible confirmation sound is back on */
+      if(state.phase==="ringing") playRinging();
+    }
+  });
+  /* unlock audio on any tap so later timed sounds can play on mobile */
+  document.addEventListener("pointerdown",function(){ if(!soundMuted) ensureAudio(); });
+
+  /* ---------- simulated clock ---------- */
+  var clockMin = 19*60+42;
+  function tickClock(add){
+    clockMin += add;
+    var h=Math.floor(clockMin/60)%24, m=clockMin%60;
+    var s=(h<10?"0":"")+h+":"+(m<10?"0":"")+m;
+    $("clock").textContent=s;
+    return s;
+  }
+
+  /* ---------- log / notifications ---------- */
+  function log(time,msg){
+    var idle=document.querySelector("#log li.idle");
+    if(idle) idle.remove();
+    var li=document.createElement("li");
+    var t=document.createElement("time"); t.textContent=time;
+    var sp=document.createElement("span"); sp.textContent=msg;
+    li.appendChild(t); li.appendChild(sp);
+    $("log").appendChild(li);
+  }
+  var ICONS={
+    phone:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/><line x1="23" y1="1" x2="17" y2="7"/><line x1="17" y1="1" x2="23" y2="7"/></svg>',
+    msg:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+    cal:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="m9 16 2 2 4-4"/></svg>'
+  };
+  function notify(kind,icon,title,body,time){
+    var empty=$("notif-empty"); if(empty) empty.remove();
+    var d=document.createElement("div");
+    d.className="notif"+(kind?" "+kind:"");
+    d.innerHTML='<span class="ic">'+ICONS[icon]+'</span>';
+    var mid=document.createElement("div");
+    var b=document.createElement("b"); b.textContent=title;
+    var p=document.createElement("p"); p.textContent=body;
+    mid.appendChild(b); mid.appendChild(p);
+    var t=document.createElement("time"); t.textContent=time;
+    d.appendChild(mid); d.appendChild(t);
+    var stack=$("notifs");
+    stack.insertBefore(d, stack.firstChild);
+    while(stack.children.length>3) stack.removeChild(stack.lastChild);
+  }
+
+  /* ---------- pipeline ---------- */
+  function colEl(name){ return document.querySelector('.col[data-col="'+name+'"]'); }
+  function refreshCounts(){
+    ["new","texted","booking","confirmed"].forEach(function(c){
+      var col=colEl(c);
+      var n=col.querySelectorAll(".lead").length;
+      col.querySelector("[data-count]").textContent=n;
+    });
+  }
+  function hotCol(name){
+    ["new","texted","booking","confirmed"].forEach(function(c){
+      colEl(c).classList.toggle("hot", c===name);
+    });
+  }
+  var leadEl=null;
+  function makeLead(){
+    leadEl=document.createElement("div");
+    leadEl.className="lead";
+    leadEl.innerHTML='<b></b><span class="svc"></span><div class="meta"></div>';
+    leadEl.querySelector("b").textContent="Unknown caller";
+    leadEl.querySelector(".svc").textContent=biz().service+" · enquiry";
+    setLeadTags([["Missed call","amber"],["19:42",""]]);
+    return leadEl;
+  }
+  function setLeadTags(tags){
+    if(!leadEl) return;
+    var meta=leadEl.querySelector(".meta");
+    meta.innerHTML="";
+    tags.forEach(function(pair){
+      var s=document.createElement("span");
+      s.className="tag"+(pair[1]?" "+pair[1]:"");
+      s.textContent=pair[0];
+      meta.appendChild(s);
+    });
+  }
+  function moveLead(colName){
+    var cards=colEl(colName).querySelector(".cards");
+    var empty=cards.querySelector(".empty"); if(empty) empty.remove();
+    cards.appendChild(leadEl);
+    leadEl.style.animation="none"; void leadEl.offsetWidth; leadEl.style.animation="";
+    hotCol(colName); refreshCounts();
+  }
+  function seedPipeline(){
+    ["new","texted","booking","confirmed"].forEach(function(c){
+      var cards=colEl(c).querySelector(".cards");
+      cards.innerHTML="";
+      if(c!=="confirmed"){
+        var e=document.createElement("div"); e.className="empty";
+        e.textContent = c==="new" ? "Waiting…" : "—";
+        cards.appendChild(e);
+      }
+    });
+    var ex=document.createElement("div");
+    ex.className="lead ghost";
+    ex.innerHTML='<b></b><span class="svc"></span><div class="meta"><span class="tag green">Confirmed</span><span class="tag">Sample</span></div>';
+    ex.querySelector("b").textContent=biz().existing.name;
+    ex.querySelector(".svc").textContent=biz().existing.svc;
+    colEl("confirmed").querySelector(".cards").appendChild(ex);
+    leadEl=null; hotCol(null); refreshCounts();
+  }
+
+  /* ---------- booking days/slots ---------- */
+  function buildDays(){
+    state.days=[];
+    var fmtDay=new Intl.DateTimeFormat("en-GB",{weekday:"short"});
+    var fmtFull=new Intl.DateTimeFormat("en-GB",{weekday:"long",day:"numeric",month:"long"});
+    var fmtShort=new Intl.DateTimeFormat("en-GB",{day:"numeric",month:"short"});
+    for(var i=1;i<=3;i++){
+      var d=new Date(); d.setDate(d.getDate()+i);
+      state.days.push({
+        label: i===1 ? "Tomorrow" : fmtDay.format(d),
+        sub: fmtShort.format(d),
+        full: fmtFull.format(d)
+      });
+    }
+    var wrap=$("days"); wrap.innerHTML="";
+    state.days.forEach(function(day,i){
+      var b=document.createElement("button");
+      b.type="button";
+      b.setAttribute("aria-pressed", i===state.dayIdx ? "true":"false");
+      b.innerHTML="";
+      b.appendChild(document.createTextNode(day.label));
+      var sm=document.createElement("small"); sm.textContent=day.sub;
+      b.appendChild(sm);
+      b.addEventListener("click",function(){
+        state.dayIdx=i; state.slot=null;
+        [].forEach.call(wrap.children,function(c,j){ c.setAttribute("aria-pressed", j===i?"true":"false"); });
+        buildSlots(); updateConfirm();
+      });
+      wrap.appendChild(b);
+    });
+  }
+  function buildSlots(){
+    var wrap=$("slots"); wrap.innerHTML="";
+    biz().slots.forEach(function(slot,i){
+      var b=document.createElement("button");
+      b.type="button"; b.textContent=slot;
+      var taken = biz().taken.indexOf(i)>-1 && state.dayIdx===0;
+      if(taken){ b.disabled=true; b.setAttribute("aria-label",slot+" — already booked"); }
+      b.setAttribute("aria-pressed", state.slot===slot ? "true":"false");
+      b.addEventListener("click",function(){
+        state.slot=slot;
+        [].forEach.call(wrap.children,function(c){ c.setAttribute("aria-pressed", c===b?"true":"false"); });
+        updateConfirm();
+      });
+      wrap.appendChild(b);
+    });
+  }
+  function custName(){
+    var v=$("cust-name").value.trim();
+    return v || "Alex Morgan";
+  }
+  function updateConfirm(){
+    var btn=$("confirm-btn");
+    if(state.slot){
+      btn.disabled=false;
+      btn.textContent="Confirm "+state.days[state.dayIdx].label.toLowerCase()+" at "+state.slot;
+    }else{
+      btn.disabled=true;
+      btn.textContent="Pick a time to continue";
+    }
+  }
+  $("cust-name").addEventListener("input",function(){
+    if(leadEl && (state.phase==="booking"||state.phase==="done")){
+      leadEl.querySelector("b").textContent=custName();
+    }
+  });
+
+  /* ---------- scenario / reset ---------- */
+  function applyBiz(){
+    var b=biz();
+    $("call-avatar").textContent=b.initials;
+    $("sms-avatar").textContent=b.initials;
+    $("call-name").textContent=b.name;
+    $("sms-name").textContent=b.name;
+    $("scene-text").textContent=b.scene;
+    $("book-biz").textContent=b.name;
+    $("book-service").textContent=b.service;
+    $("book-service-sub").textContent=b.serviceSub;
+  }
+  function reset(){
+    state.runId++;
+    stopRing();
+    state.phase="idle"; state.dayIdx=0; state.slot=null;
+    clockMin=19*60+42; $("clock").textContent="19:42";
+    $("call-state").textContent="Ready when you are";
+    $("call-avatar").classList.remove("ringing");
+    $("phone").classList.remove("shake");
+    $("thread").innerHTML="";
+    $("notifs").innerHTML='<div class="notif-empty" id="notif-empty">Nothing yet — the owner is on a job, phone in pocket. Run the demo and watch this fill itself.</div>';
+    $("log").innerHTML='<li class="idle"><time>19:42</time><span>System armed — missed-call text-back is on.</span></li>';
+    $("summary").classList.remove("on");
+    $("cust-name").value="Alex Morgan";
+    applyBiz(); seedPipeline(); buildDays(); buildSlots(); updateConfirm();
+    showPane("pane-call"); setStep(null);
+    STEP_ORDER.forEach(function(s){ stepEls[s].classList.remove("active","done"); stepEls[s].querySelector(".dot").textContent=String(STEP_ORDER.indexOf(s)+1); });
+    cta.disabled=false;
+    ctaLabel.textContent="Simulate a missed call";
+    ctaHint.textContent=soundMuted
+      ? "One click runs the whole flow — call, text-back, CRM, owner alert, booking. Sound is off — tap Sound off above to unmute."
+      : "One click runs the whole flow — call, text-back, CRM, owner alert, booking. Sound on: turn your volume up and silent switch off to hear the ring, text ding and booking chime.";
+    resetBtn.hidden=true;
+    segBtns.forEach(function(b){ b.disabled=false; });
+  }
+  segBtns.forEach(function(b){
+    b.addEventListener("click",function(){
+      if(state.phase!=="idle" && state.phase!=="done") return;
+      state.biz=b.getAttribute("data-biz");
+      segBtns.forEach(function(x){ x.setAttribute("aria-pressed", x===b?"true":"false"); });
+      reset();
+    });
+  });
+  resetBtn.addEventListener("click",reset);
+
+  /* ---------- the flow ---------- */
+  function addBubble(html,cls){
+    var d=document.createElement("div");
+    d.className="bubble "+cls;
+    d.innerHTML=html;
+    $("thread").appendChild(d);
+    return d;
+  }
+
+  async function runCall(){
+    var run=++state.runId;
+    state.phase="ringing";
+    segBtns.forEach(function(b){ b.disabled=true; });
+    resetBtn.hidden=false;
+    cta.disabled=true;
+    ctaLabel.textContent="Calling…";
+    ctaHint.textContent="You're the customer. The owner can't pick up — watch what happens next.";
+    setStep("call");
+    ensureAudio();
+    playRinging();
+    $("call-state").textContent="Calling…";
+    $("call-avatar").classList.add("ringing");
+    $("phone").classList.add("shake");
+    log("19:42","Incoming call to "+biz().name+" — owner busy, no answer.");
+    await wait(2100); if(run!==state.runId) return;
+
+    $("phone").classList.remove("shake");
+    $("call-avatar").classList.remove("ringing");
+    stopRing();
+    $("call-state").textContent="Call missed · 19:42";
+    log("19:42","Call missed. Text-back triggered automatically.");
+    await wait(750); if(run!==state.runId) return;
+
+    /* CRM captures the enquiry immediately */
+    makeLead(); moveLead("new");
+    setStep("crm");
+    log("19:42","Enquiry created in CRM pipeline — source: missed call.");
+    notify("amber","phone","Missed call — "+biz().name,
+      "A customer just called and couldn't get through. The system is texting them back now.","19:42");
+    playPop();
+    await wait(650); if(run!==state.runId) return;
+
+    /* SMS thread */
+    showPane("pane-sms");
+    setStep("text");
+    var note=document.createElement("div");
+    note.className="sys-note"; note.textContent="Missed call · 19:42";
+    $("thread").appendChild(note);
+    var typing=document.createElement("div");
+    typing.className="typing"; typing.innerHTML="<i></i><i></i><i></i>";
+    typing.setAttribute("aria-label","Typing");
+    $("thread").appendChild(typing);
+    await wait(1100); if(run!==state.runId) return;
+    typing.remove();
+
+    var t1=tickClock(1);
+    var bubble=addBubble("","in");
+    var msg=document.createElement("span"); msg.textContent=biz().text;
+    bubble.appendChild(msg);
+    var link=document.createElement("button");
+    link.type="button"; link.className="link-card pulse";
+    link.innerHTML="Book online — see live times<small>Tap to open the booking page</small>";
+    link.addEventListener("click",openBooking);
+    bubble.appendChild(link);
+    var stamp=document.createElement("span");
+    stamp.className="stamp"; stamp.textContent="Delivered "+t1+" · seconds after the missed call";
+    bubble.appendChild(stamp);
+    playDing();
+
+    moveLead("texted");
+    setLeadTags([["Texted back","teal"],["Booking link sent",""]]);
+    log(t1,"Text-back delivered with booking link.");
+    notify("","msg","Text-back sent",
+      "The customer has a booking link. You'll be notified the moment they book — no need to chase.",t1);
+
+    state.phase="texted";
+    cta.disabled=false;
+    ctaLabel.textContent="Open the booking link";
+    ctaHint.textContent="As the customer, tap the link in the text — or use this button.";
+    setStep("book");
+  }
+
+  function openBooking(){
+    if(state.phase!=="texted") return;
+    ensureAudio();
+    state.phase="booking";
+    showPane("pane-book");
+    moveLead("booking");
+    leadEl.querySelector("b").textContent=custName();
+    setLeadTags([["Choosing a time","teal"],["Link opened",""]]);
+    var t=tickClock(1);
+    log(t,"Customer opened the booking link.");
+    cta.disabled=true;
+    ctaLabel.textContent="Pick a time on the phone";
+    ctaHint.textContent="Choose a day and time in the booking page, then confirm.";
+    if(window.innerWidth<900){
+      $("phone").scrollIntoView({behavior:reduced?"auto":"smooth",block:"center"});
+    }
+  }
+
+  async function confirmBooking(){
+    if(state.phase!=="booking" || !state.slot) return;
+    ensureAudio();
+    state.phase="confirming";
+    var run=state.runId;
+    var btn=$("confirm-btn");
+    btn.disabled=true; btn.textContent="Confirming…";
+    await wait(900); if(run!==state.runId) return;
+
+    var day=state.days[state.dayIdx];
+    var when=day.full+" · "+state.slot;
+    var ref="KW-"+Math.floor(1000+Math.random()*9000);
+    var t=tickClock(1);
+
+    $("done-biz").textContent=biz().name;
+    $("done-service").textContent=biz().service;
+    $("done-when").textContent=when;
+    $("done-name").textContent=custName();
+    $("done-ref").textContent=ref;
+    showPane("pane-done");
+
+    leadEl.querySelector("b").textContent=custName();
+    leadEl.querySelector(".svc").textContent=biz().service+" · "+day.label+" "+state.slot;
+    setLeadTags([["Confirmed","green"],["Ref "+ref,""]]);
+    moveLead("confirmed");
+    setStep("done");
+    STEP_ORDER.forEach(function(s){ stepEls[s].classList.remove("active"); stepEls[s].classList.add("done"); stepEls[s].querySelector(".dot").textContent="✓"; });
+
+    log(t,"Booking confirmed — "+custName()+", "+day.label.toLowerCase()+" "+state.slot+" ("+ref+").");
+    log(t,"Confirmation + reminder texts scheduled for the customer.");
+    notify("green","cal","New booking confirmed",
+      custName()+" booked "+biz().service.toLowerCase()+" for "+day.label.toLowerCase()+" at "+state.slot+". It's in your calendar and CRM — nothing for you to do.",t);
+    playChime();
+
+    $("summary-text").textContent=
+      "The owner never touched their phone. One missed call became a captured enquiry, an instant text-back and a confirmed "+biz().service.toLowerCase()+" booking for "+day.label.toLowerCase()+" at "+state.slot+" — with the whole trail sitting in the CRM.";
+    $("summary").classList.add("on");
+
+    state.phase="done";
+    cta.disabled=false;
+    ctaLabel.textContent="Run it again";
+    ctaHint.textContent="Try another sample business above, or run the same flow again.";
+    segBtns.forEach(function(b){ b.disabled=false; });
+    btn.disabled=false; updateConfirm();
+  }
+  $("confirm-btn").addEventListener("click",confirmBooking);
+
+  cta.addEventListener("click",function(){
+    if(state.phase==="idle") runCall();
+    else if(state.phase==="texted") openBooking();
+    else if(state.phase==="done"){ reset(); runCall(); }
+  });
+
+  reset();
+})();
+</script>
+</body>
+</html>
